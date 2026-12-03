@@ -22,6 +22,10 @@ Use a modular monolith around a single gateway process, with adapters for Telegr
 - **Extension boundary:** permission-checked adapters for browser, voice, mail, and code.
 - **Recovery/operations:** backup, restore verification, server checks, Tailscale, and runbooks.
 
+## Data Model
+
+The initial domain records are `RequestContext` (actor, correlation ID, permissions), `Job` (schedule, state, timeout, retry policy), `ProviderAccount` (provider reference and external secret handle), `WorkspaceDocument` (versioned path and precedence), `ToolInvocation` (requested capability, approval, result, redacted audit data), and `RecoveryPoint` (encrypted artifact, integrity status, restore evidence). Runtime secrets are references only; secret values never enter these records or Git.
+
 ## ADRs
 
 ### ADR-001: Modular monolith first
