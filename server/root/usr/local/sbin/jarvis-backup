@@ -26,19 +26,25 @@ avvisa() {
 trap 'avvisa "Backup notturno di Jarvis non riuscito (riga $LINENO). Vedi: journalctl -u jarvis-backup"' ERR
 
 QUANDO=$(date +%Y-%m-%d_%H%M)
-LAVORO=$(runuser -u "$JARVIS_USER" -- mktemp -d "/home/$JARVIS_USER/.backup.XXXXXX")
-trap 'rm -rf "$LAVORO"' EXIT
+LAVORO=$(runuser -u "$JARVIS_USER" -- mktemp -d "${JARVIS_HOME:-/home/$JARVIS_USER}/.backup.XXXXXX")
+CIFRATO=$(mktemp -d) # di root, 700: l'assistente non può entrarci
+trap 'rm -rf "$CIFRATO"; runuser -u "$JARVIS_USER" -- rm -rf "$LAVORO"' EXIT
 
 runuser -l "$JARVIS_USER" -c "openclaw backup create --verify --output '$LAVORO/openclaw.tar.gz'"
 
-ARCHIVIO="$LAVORO/jarvis-$QUANDO.tar.gz.age"
-age -R "$AGE_RECIPIENT_FILE" -o "$ARCHIVIO" "$LAVORO/openclaw.tar.gz"
+# LAVORO è dell'assistente: root non ci scrive e non ci cancella con i propri permessi,
+# altrimenti un link simbolico messo lì dentro fa sovrascrivere un file di sistema.
+ARCHIVIO="$CIFRATO/jarvis-$QUANDO.tar.gz.age"
+# Il tetto (20 GB) impedisce che un collegamento a /dev/zero faccia riempire il disco a root.
+runuser -u "$JARVIS_USER" -- cat "$LAVORO/openclaw.tar.gz" |
+  (ulimit -f "${BACKUP_MAX_KB:-20971520}" && exec age -R "$AGE_RECIPIENT_FILE" -o "$ARCHIVIO")
 
 # L'endpoint S3 di R2 accetta archivi grandi; l'API normale risponde 413.
-curl --fail --silent --show-error --retry 3 \
-  -T "$ARCHIVIO" \
-  --aws-sigv4 "aws:amz:auto:s3" \
-  --user "$R2_KEY:$R2_SECRET" \
-  "https://$R2_ACCOUNT.r2.cloudflarestorage.com/$R2_BUCKET/$(basename "$ARCHIVIO")"
+# Le credenziali passano da stdin: negli argomenti di curl le vedrebbe chiunque con `ps`.
+printf 'user = "%s:%s"\n' "$R2_KEY" "$R2_SECRET" |
+  curl --config - --fail --silent --show-error --retry 3 \
+    -T "$ARCHIVIO" \
+    --aws-sigv4 "aws:amz:auto:s3" \
+    "https://$R2_ACCOUNT.r2.cloudflarestorage.com/$R2_BUCKET/$(basename "$ARCHIVIO")"
 
 logger -t jarvis-backup "ok: $(basename "$ARCHIVIO") $(du -h "$ARCHIVIO" | cut -f1)"
