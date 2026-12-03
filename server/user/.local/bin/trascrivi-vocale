@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Trascrive un vocale in italiano con faster-whisper (CPU, int8).
+
+Va lanciato con il Python del venv:
+    ~/.local/share/trascrizione/venv/bin/python ~/.local/bin/trascrivi-vocale FILE
+OpenClaw lo chiama tramite tools.media.models (vedi docs/guida/10-estensioni.md).
+"""
+
+import os
+import sys
+
+from faster_whisper import WhisperModel
+
+MODELLO = os.environ.get("JARVIS_WHISPER_MODEL", "large-v3-turbo")
+THREADS = int(os.environ.get("JARVIS_WHISPER_THREADS", "4"))
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("uso: trascrivi-vocale FILE_AUDIO", file=sys.stderr)
+        return 2
+    modello = WhisperModel(MODELLO, device="cpu", compute_type="int8", cpu_threads=THREADS)
+    pezzi, _ = modello.transcribe(
+        sys.argv[1],
+        language="it",
+        beam_size=1,
+        vad_filter=True,
+        # senza contesto i vocali brevi possono essere riconosciuti in un'altra lingua
+        initial_prompt="Messaggio vocale in italiano per il mio assistente personale.",
+    )
+    print(" ".join(p.text.strip() for p in pezzi).strip())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

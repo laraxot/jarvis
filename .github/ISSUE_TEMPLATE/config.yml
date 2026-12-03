@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Idee e domande
+    url: https://github.com/laraxot/jarvis/discussions
+    about: Le idee e le decisioni ancora aperte vanno nelle Discussions.
+  - name: Vulnerabilità
+    url: https://github.com/laraxot/jarvis/security/advisories/new
+    about: Segnala in privato i problemi di sicurezza.

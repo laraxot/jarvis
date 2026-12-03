@@ -1,0 +1,8 @@
+// Jarvis: aggiornamenti automatici anche per Node e Tailscale, riavvio notturno.
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+Unattended-Upgrade::Origins-Pattern {
+  "site=deb.nodesource.com";
+  "origin=Tailscale";
+};

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Backup notturno di Jarvis: archivio OpenClaw verificato, cifrato con age
+# (solo chiave pubblica sul server) e caricato su Cloudflare R2 via API S3.
+#
+# Configurazione: /etc/jarvis/backup.env (permessi 600), vedi config/backup.env.example
+set -Eeuo pipefail
+
+CONF=${JARVIS_BACKUP_CONF:-/etc/jarvis/backup.env}
+# shellcheck source=/dev/null
+source "$CONF"
+
+: "${JARVIS_USER:?manca JARVIS_USER}"
+: "${JARVIS_TELEGRAM_ID:?manca JARVIS_TELEGRAM_ID}"
+: "${AGE_RECIPIENT_FILE:?manca AGE_RECIPIENT_FILE}"
+: "${R2_ACCOUNT:?manca R2_ACCOUNT}"
+: "${R2_BUCKET:?manca R2_BUCKET}"
+: "${R2_KEY:?manca R2_KEY}"
+: "${R2_SECRET:?manca R2_SECRET}"
+
+avvisa() {
+  local cmd
+  printf -v cmd 'openclaw message send --channel telegram --target %q --message %q' \
+    "$JARVIS_TELEGRAM_ID" "$1"
+  runuser -l "$JARVIS_USER" -c "$cmd" || true
+}
+trap 'avvisa "Backup notturno di Jarvis non riuscito (riga $LINENO). Vedi: journalctl -u jarvis-backup"' ERR
+
+QUANDO=$(date +%Y-%m-%d_%H%M)
+LAVORO=$(runuser -u "$JARVIS_USER" -- mktemp -d "/home/$JARVIS_USER/.backup.XXXXXX")
+trap 'rm -rf "$LAVORO"' EXIT
+
+runuser -l "$JARVIS_USER" -c "openclaw backup create --verify --output '$LAVORO/openclaw.tar.gz'"
+
+ARCHIVIO="$LAVORO/jarvis-$QUANDO.tar.gz.age"
+age -R "$AGE_RECIPIENT_FILE" -o "$ARCHIVIO" "$LAVORO/openclaw.tar.gz"
+
+# L'endpoint S3 di R2 accetta archivi grandi; l'API normale risponde 413.
+curl --fail --silent --show-error --retry 3 \
+  -T "$ARCHIVIO" \
+  --aws-sigv4 "aws:amz:auto:s3" \
+  --user "$R2_KEY:$R2_SECRET" \
+  "https://$R2_ACCOUNT.r2.cloudflarestorage.com/$R2_BUCKET/$(basename "$ARCHIVIO")"
+
+logger -t jarvis-backup "ok: $(basename "$ARCHIVIO") $(du -h "$ARCHIVIO" | cut -f1)"

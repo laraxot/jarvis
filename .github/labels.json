@@ -1,0 +1,23 @@
+[
+  {"name": "type:task", "color": "0e8a16", "description": "Lavoro da fare"},
+  {"name": "type:docs", "color": "0075ca", "description": "Documentazione e guide"},
+  {"name": "type:security", "color": "b60205", "description": "Sicurezza, permessi, segreti"},
+  {"name": "type:bug", "color": "d73a4a", "description": "Qualcosa non funziona"},
+  {"name": "type:research", "color": "c5def5", "description": "Da studiare o verificare prima di decidere"},
+  {"name": "type:decision", "color": "fbca04", "description": "Decisione architetturale (ADR)"},
+  {"name": "area:repo", "color": "5319e7", "description": "Struttura del repository, CI, documentazione"},
+  {"name": "area:server", "color": "1d76db", "description": "VPS, sistema operativo, firewall, SSH"},
+  {"name": "area:gateway", "color": "0b6b4d", "description": "Gateway OpenClaw e servizio systemd"},
+  {"name": "area:model", "color": "7057ff", "description": "Modelli, autenticazione, quota"},
+  {"name": "area:telegram", "color": "2aa1d9", "description": "Canale Telegram"},
+  {"name": "area:tailscale", "color": "242424", "description": "Rete privata e pannello di controllo"},
+  {"name": "area:workspace", "color": "c2e0c6", "description": "SOUL, USER, AGENTS, memoria"},
+  {"name": "area:automation", "color": "f9d0c4", "description": "Battito e automazioni"},
+  {"name": "area:backup", "color": "e99695", "description": "Backup cifrato e ripristino"},
+  {"name": "area:extensions", "color": "bfdadc", "description": "Vocali, browser, posta, codice, integrazioni"},
+  {"name": "priority:high", "color": "b60205", "description": "Da fare per primo"},
+  {"name": "priority:medium", "color": "fbca04", "description": "Importante ma non bloccante"},
+  {"name": "priority:low", "color": "c2e0c6", "description": "Quando c'è tempo"},
+  {"name": "needs:marco", "color": "d4c5f9", "description": "Serve un'azione di Marco (account, pagamenti, token, impostazioni)"},
+  {"name": "status:blocked", "color": "000000", "description": "Bloccato da un'altra issue o da una decisione"}
+]

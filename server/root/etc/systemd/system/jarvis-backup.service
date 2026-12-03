@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup cifrato di Jarvis verso Cloudflare R2
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/jarvis-backup
+Nice=10
+IOSchedulingClass=idle

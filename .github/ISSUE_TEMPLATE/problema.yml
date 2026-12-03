@@ -1,0 +1,27 @@
+name: Problema
+description: Qualcosa non funziona
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: sintomo
+    attributes:
+      label: Sintomo
+      description: Cosa succede e cosa ti aspettavi.
+    validations:
+      required: true
+  - type: textarea
+    id: scopo
+    attributes:
+      label: A cosa serviva
+      description: Lo scopo della parte che si è rotta. Si parte da lì, non dall'errore.
+  - type: textarea
+    id: diagnosi
+    attributes:
+      label: Output di diagnosi
+      description: "openclaw status --all, openclaw gateway status --require-rpc (togli token e ID)."
+      render: text
+  - type: input
+    id: versione
+    attributes:
+      label: Versione di OpenClaw
+      placeholder: "2026.12.1"

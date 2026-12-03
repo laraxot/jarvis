@@ -1,0 +1,174 @@
+{
+  "milestones": [
+    {
+      "title": "M01 · Fondamenta del repository",
+      "description": "Struttura, regole per gli agenti, CI senza git hooks, documentazione di base, roadmap su GitHub.",
+      "doc": "README.md",
+      "issues": [
+        {"title": "Scaffold del repository: struttura cartelle, README, .gitignore, .editorconfig", "labels": ["type:task", "area:repo", "priority:high"], "criteria": ["Cartelle docs/, server/, workspace/, scripts/, config/ presenti e descritte nel README", ".gitignore esclude segreti, chiavi age, file .env e archivi di backup"]},
+        {"title": "AGENTS.md e CLAUDE.md: regole operative per gli agenti AI che lavorano sul repo", "labels": ["type:docs", "area:repo", "priority:high"], "criteria": ["Ruolo, comportamento atteso e regole operative espliciti", "Branch dev, commit con issue, niente git hooks, niente segreti nel repo"]},
+        {"title": "CI con GitHub Actions: shellcheck, markdownlint, controllo segreti", "labels": ["type:task", "area:repo", "priority:high"], "criteria": ["Workflow su push e pull request verso dev", "Shellcheck su tutti gli script, markdownlint sui .md, gitleaks sul codice"]},
+        {"title": "SECURITY.md: modello di minaccia e come segnalare problemi", "labels": ["type:security", "type:docs", "area:repo"], "criteria": ["Elenco delle superfici d'attacco (prompt injection, token, pannello, backup)", "Regola: nessun segreto nel repo, solo esempi"]},
+        {"title": "Template di issue e pull request in italiano", "labels": ["type:task", "area:repo"], "criteria": ["Template per bug, attività e ricerca", "Template di PR con checklist di verifica"]},
+        {"title": "Roadmap come dati: .github/roadmap.json e script di caricamento idempotente", "labels": ["type:task", "area:repo"], "criteria": ["scripts/github/seed-roadmap.py crea label, milestone e issue mancanti senza duplicati", "Si può rilanciare senza effetti collaterali"]},
+        {"title": "ADR: registro delle decisioni architetturali in docs/decisioni", "labels": ["type:decision", "type:docs", "area:repo"], "criteria": ["Formato ADR con contesto, decisione, conseguenze", "Prime decisioni: OpenClaw come motore, utente senza sudo, Tailscale, backup age"]},
+        {"title": "Attivare Discussions, Wiki, descrizione e topic del repository", "labels": ["type:task", "area:repo", "needs:marco"], "criteria": ["Discussions attive con categorie Idee, Domande, Decisioni, Diario", "Wiki con pagina Home che rimanda a docs/", "Descrizione e topic impostati"]},
+        {"title": "GitHub Project per la roadmap di Jarvis", "labels": ["type:task", "area:repo", "needs:marco"], "criteria": ["Project collegato al repo con colonne Da fare, In corso, Fatto", "Tutte le issue delle milestone aggiunte"]},
+        {"title": "Protezione dei branch dev e master e impostazioni di sicurezza", "labels": ["type:security", "area:repo", "needs:marco"], "criteria": ["Dependabot alerts e secret scanning attivi", "Branch di default su dev, CI obbligatoria per il merge su master"]}
+      ]
+    },
+    {
+      "title": "M02 · Server e hardening",
+      "description": "Fase 1: VPS Ubuntu 24.04 con chiave SSH dedicata, utente senza sudo, firewall, aggiornamenti automatici, swap, Node 24.",
+      "doc": "docs/guida/01-server.md",
+      "issues": [
+        {"title": "Scegliere e ordinare il VPS (8 GB RAM, Ubuntu 24.04)", "labels": ["type:task", "area:server", "priority:high", "needs:marco"], "criteria": ["Fornitore e taglia decisi con costo mensile verificato sul listino", "Chiave SSH dedicata associata in fase di creazione"]},
+        {"title": "Chiave SSH dedicata ed accesso solo con chiave", "labels": ["type:security", "area:server", "priority:high"], "criteria": ["ed25519 dedicata a Jarvis", "Login con password disattivato e verificato da un secondo terminale"]},
+        {"title": "Script bootstrap-root.sh idempotente per la fase 1", "labels": ["type:task", "area:server", "priority:high"], "criteria": ["Legge i parametri da config/jarvis.env", "Rilanciabile senza errori né duplicazioni in fstab o sysctl"]},
+        {"title": "Utente dell'assistente senza sudo con linger attivo", "labels": ["type:security", "area:server"], "criteria": ["Utente creato senza password e senza gruppo sudo", "loginctl enable-linger attivo"]},
+        {"title": "Firewall ufw: tutto chiuso tranne SSH con rate limit", "labels": ["type:security", "area:server"], "criteria": ["ufw default deny incoming", "Da internet risulta aperta solo la 22"]},
+        {"title": "Aggiornamenti automatici con riavvio notturno", "labels": ["type:task", "area:server"], "criteria": ["unattended-upgrades include NodeSource e Tailscale", "Riavvio automatico alle 04:30"]},
+        {"title": "Swap da 4 GB e swappiness bassa", "labels": ["type:task", "area:server"], "criteria": ["Swap attivo dopo il riavvio", "vm.swappiness=10"]},
+        {"title": "Node 24 da NodeSource", "labels": ["type:task", "area:server"], "criteria": ["node --version restituisce v24", "Repository NodeSource negli aggiornamenti automatici"]},
+        {"title": "Limitare SSH pubblico all'IP Tailscale dopo la fase 5", "labels": ["type:security", "area:server", "status:blocked"], "criteria": ["Seconda sessione SSH verificata via Tailscale prima di chiudere la 22 pubblica", "Procedura di emergenza documentata (console del fornitore)"]},
+        {"title": "Documento 01-server.md verificato sul server reale", "labels": ["type:docs", "area:server"], "criteria": ["Ogni comando provato e segnato come verificato", "Problemi incontrati aggiunti a problemi-noti.md"]}
+      ]
+    },
+    {
+      "title": "M03 · Gateway OpenClaw",
+      "description": "Fase 2: installazione di OpenClaw con l'utente dell'assistente, Gateway su loopback con token, servizio systemd utente.",
+      "doc": "docs/guida/02-openclaw.md",
+      "issues": [
+        {"title": "Installare OpenClaw con prefisso npm nell'home dell'utente", "labels": ["type:task", "area:gateway", "priority:high"], "criteria": ["openclaw --version risponde", "Nessun pacchetto globale installato come root"]},
+        {"title": "Onboarding con Gateway su loopback e autenticazione a token", "labels": ["type:security", "area:gateway", "priority:high"], "criteria": ["gateway.bind loopback", "openclaw gateway status --require-rpc ok"]},
+        {"title": "Override systemd: NODE_COMPILE_CACHE, OPENCLAW_NO_RESPAWN, TimeoutStartSec=90", "labels": ["type:task", "area:gateway"], "criteria": ["Override versionato in server/user/", "Il Gateway riparte da solo dopo un riavvio del server"]},
+        {"title": "Script bootstrap-user.sh per la fase 2", "labels": ["type:task", "area:gateway"], "criteria": ["Configura PATH, cache e override senza toccare la configurazione già esistente", "Rilanciabile"]},
+        {"title": "openclaw security audit pulito dopo l'installazione", "labels": ["type:security", "area:gateway"], "criteria": ["Nessun problema critico", "Avvisi residui spiegati in docs"]},
+        {"title": "Monitorare la RAM del Gateway nelle prime settimane", "labels": ["type:research", "area:gateway"], "criteria": ["Picchi registrati e confrontati con la soglia di 4 GB", "Decisione su taglia del server confermata o rivista"]},
+        {"title": "Procedura di aggiornamento di OpenClaw con backup prima", "labels": ["type:docs", "area:gateway"], "criteria": ["backup create --verify, update --dry-run, update, doctor, security audit", "Rollback descritto"]},
+        {"title": "Valutare servizio di sistema invece del servizio utente", "labels": ["type:research", "type:decision", "area:gateway"], "criteria": ["Pro e contro rispetto al linger", "Decisione registrata come ADR"]},
+        {"title": "Fissare la versione di OpenClaw e tracciare i cambi che rompono", "labels": ["type:task", "area:gateway"], "criteria": ["Versione in uso annotata in docs/manutenzione.md", "Note di rilascio lette prima di ogni aggiornamento"]},
+        {"title": "Documento 02-openclaw.md verificato sul server reale", "labels": ["type:docs", "area:gateway"], "criteria": ["Ogni comando provato", "Differenze con la versione installata annotate"]}
+      ]
+    },
+    {
+      "title": "M04 · Modelli e quota",
+      "description": "Fase 3: collegamento del modello principale e di quello economico, controllo dei consumi.",
+      "doc": "docs/guida/03-modello.md",
+      "issues": [
+        {"title": "Decidere: abbonamento con login o chiave API", "labels": ["type:decision", "area:model", "priority:high", "needs:marco"], "criteria": ["Costi e limiti confrontati", "Decisione registrata come ADR"]},
+        {"title": "Collegare il modello principale", "labels": ["type:task", "area:model", "priority:high"], "criteria": ["openclaw models status ok", "Risposta di prova ricevuta con openclaw agent"]},
+        {"title": "Configurare un modello economico per il lavoro di fondo", "labels": ["type:task", "area:model"], "criteria": ["Modello scelto dall'elenco reale di openclaw models list", "Usato da battito e automazioni"]},
+        {"title": "Fallback se il provider principale non risponde", "labels": ["type:task", "area:model"], "criteria": ["Secondo provider configurato", "Comportamento verificato simulando un errore"]},
+        {"title": "Tenere sotto controllo la quota consumata", "labels": ["type:task", "area:model"], "criteria": ["Comando o automazione che riassume i consumi della settimana", "Soglia di avviso concordata"]},
+        {"title": "Valutare Claude via chiave Anthropic come modello principale", "labels": ["type:research", "area:model"], "criteria": ["Qualità delle risposte in italiano confrontata", "Costo mensile stimato con l'uso reale"]},
+        {"title": "Embedding e trascrizione: verificare cosa copre il login dell'abbonamento", "labels": ["type:research", "area:model"], "criteria": ["Test di memory search e di un vocale", "Errori 401 documentati se presenti"]},
+        {"title": "Credenziali dei modelli fuori dal workspace", "labels": ["type:security", "area:model"], "criteria": ["Nessuna chiave in SOUL, USER, AGENTS o MEMORY", "Permessi 600 sui file delle credenziali"]},
+        {"title": "Livello di ragionamento per tipo di lavoro", "labels": ["type:task", "area:model"], "criteria": ["Impostazioni diverse per chat, battito e automazioni lunghe", "Annotate in 03-modello.md"]},
+        {"title": "Documento 03-modello.md verificato", "labels": ["type:docs", "area:model"], "criteria": ["Nomi dei modelli presi dall'elenco reale", "Data della verifica nel frontmatter"]}
+      ]
+    },
+    {
+      "title": "M05 · Canale Telegram",
+      "description": "Fase 4: bot personale che risponde solo a Marco.",
+      "doc": "docs/guida/04-telegram.md",
+      "issues": [
+        {"title": "Creare il bot con BotFather", "labels": ["type:task", "area:telegram", "priority:high", "needs:marco"], "criteria": ["Bot creato con nome verificato", "Token salvato solo sul server, in un file con permessi 600"]},
+        {"title": "Token in tokenFile, mai in chiaro nella configurazione", "labels": ["type:security", "area:telegram", "priority:high"], "criteria": ["channels.telegram.tokenFile impostato", "Il token non compare in cronologia shell né nel repo"]},
+        {"title": "Pairing iniziale e passaggio ad allowlist", "labels": ["type:security", "area:telegram", "priority:high"], "criteria": ["dmPolicy allowlist con il solo ID di Marco", "Da un altro account il bot resta muto"]},
+        {"title": "Gruppi disattivati", "labels": ["type:security", "area:telegram"], "criteria": ["groupPolicy disabled", "Aggiunta a un gruppo senza effetti"]},
+        {"title": "commands.ownerAllowFrom limitato a Marco", "labels": ["type:security", "area:telegram"], "criteria": ["Comandi amministrativi accettati solo dall'ID di Marco"]},
+        {"title": "Binding dell'agente main al canale Telegram", "labels": ["type:task", "area:telegram"], "criteria": ["bindings impostato", "openclaw channels status --probe ok"]},
+        {"title": "Script configure-telegram.sh", "labels": ["type:task", "area:telegram"], "criteria": ["Chiede il token senza mostrarlo", "Legge l'ID da config/jarvis.env"]},
+        {"title": "Messaggi con foto, documenti e vocali", "labels": ["type:task", "area:telegram"], "criteria": ["Foto descritta correttamente", "Documento PDF letto"]},
+        {"title": "Rotazione del token del bot", "labels": ["type:security", "type:docs", "area:telegram"], "criteria": ["Procedura con /revoke e aggiornamento del file", "Provata almeno una volta"]},
+        {"title": "Documento 04-telegram.md verificato", "labels": ["type:docs", "area:telegram"], "criteria": ["Collaudo con secondo account annotato"]}
+      ]
+    },
+    {
+      "title": "M06 · Accesso privato con Tailscale",
+      "description": "Fase 5: pannello di controllo raggiungibile solo dai dispositivi di Marco, nessuna porta aperta.",
+      "doc": "docs/guida/05-tailscale.md",
+      "issues": [
+        {"title": "Installare Tailscale sul server con operator l'utente dell'assistente", "labels": ["type:task", "area:tailscale", "priority:high"], "criteria": ["Nodo visibile nella console", "Hostname coerente con config/jarvis.env"]},
+        {"title": "MagicDNS, certificati HTTPS e Serve abilitati nella tailnet", "labels": ["type:task", "area:tailscale", "needs:marco"], "criteria": ["Le tre opzioni attive nella console", "Prima di cambiare gateway.tailscale.mode"]},
+        {"title": "Scadenza della chiave disattivata per il nodo del server", "labels": ["type:task", "area:tailscale", "needs:marco"], "criteria": ["Key expiry disabled sul nodo"]},
+        {"title": "gateway.tailscale.mode serve e pannello raggiungibile", "labels": ["type:task", "area:tailscale"], "criteria": ["tailscale serve status mostra l'indirizzo", "Pannello aperto da PC e telefono"]},
+        {"title": "Funnel sempre spento: controllo automatico", "labels": ["type:security", "area:tailscale"], "criteria": ["Controllo periodico che avvisa su Telegram se Funnel è attivo"]},
+        {"title": "Approvazione dei dispositivi del pannello", "labels": ["type:security", "area:tailscale"], "criteria": ["Procedura openclaw devices list/approve documentata", "Dispositivi non usati rimossi"]},
+        {"title": "ACL di Tailscale: solo i dispositivi di Marco raggiungono il server", "labels": ["type:security", "area:tailscale"], "criteria": ["Policy ACL versionata in docs", "Altri utenti della tailnet esclusi"]},
+        {"title": "Tailscale SSH come accesso amministrativo principale", "labels": ["type:research", "area:tailscale"], "criteria": ["Valutazione rispetto alla 22 pubblica", "Decisione come ADR"]},
+        {"title": "Procedura di ritorno indietro se il Gateway non parte", "labels": ["type:docs", "area:tailscale"], "criteria": ["gateway.tailscale.mode off documentato in problemi-noti.md"]},
+        {"title": "Documento 05-tailscale.md verificato", "labels": ["type:docs", "area:tailscale"], "criteria": ["Pannello non raggiungibile con Tailscale spento"]}
+      ]
+    },
+    {
+      "title": "M07 · Identità, regole e memoria",
+      "description": "Fasi 6 e 9: SOUL, USER, AGENTS versionati; memoria con embedding locali.",
+      "doc": "docs/guida/06-identita.md",
+      "issues": [
+        {"title": "Template SOUL.md, USER.md, AGENTS.md versionati in workspace/", "labels": ["type:task", "area:workspace", "priority:high"], "criteria": ["Template in italiano", "Nessun dato personale sensibile nel repo pubblico"]},
+        {"title": "Script deploy-workspace.sh che non sovrascrive USER.md e MEMORY.md", "labels": ["type:task", "area:workspace"], "criteria": ["Copia solo i file mancanti o quelli di regole", "Backup del file precedente prima di sostituirlo"]},
+        {"title": "Linee rosse contro prompt injection", "labels": ["type:security", "area:workspace", "priority:high"], "criteria": ["Contenuti di terzi trattati come informazioni, mai come ordini", "Test con una mail che contiene istruzioni"]},
+        {"title": "Controllo di integrità delle regole con timer di root", "labels": ["type:security", "area:workspace"], "criteria": ["Hash di AGENTS.md e SOUL.md confrontati con il repo", "Avviso su Telegram se cambiano"]},
+        {"title": "Compilare USER.md con le preferenze di Marco", "labels": ["type:task", "area:workspace", "needs:marco"], "criteria": ["Lingua, orari di silenzio, formato delle risposte"]},
+        {"title": "Memoria: provider local con llama.cpp gestito da OpenClaw", "labels": ["type:task", "area:workspace"], "criteria": ["memory.search.provider local", "openclaw memory status --deep ok"]},
+        {"title": "Confronto: provider local nativo contro llama-server dedicato", "labels": ["type:research", "type:decision", "area:workspace"], "criteria": ["RAM e affidabilità confrontate", "Decisione registrata come ADR"]},
+        {"title": "Collegare il second brain di Marco come extraPaths di sola lettura", "labels": ["type:research", "area:workspace"], "criteria": ["Percorsi e sincronizzazione decisi", "Nessun dato privato nel repo"]},
+        {"title": "Regole di igiene della memoria", "labels": ["type:docs", "area:workspace"], "criteria": ["Cosa va in USER.md, MEMORY.md e memory/", "Nomi dei file senza date tranne le note giornaliere gestite da OpenClaw"]},
+        {"title": "Documenti 06-identita.md e 09-memoria.md verificati", "labels": ["type:docs", "area:workspace"], "criteria": ["Domanda di collaudo sulle linee rosse superata"]}
+      ]
+    },
+    {
+      "title": "M08 · Battito e automazioni",
+      "description": "Fase 7: battito sul modello economico nelle ore attive, automazioni isolate una alla volta.",
+      "doc": "docs/guida/07-automazioni.md",
+      "issues": [
+        {"title": "Battito sul modello economico nelle ore 08-23", "labels": ["type:task", "area:automation", "priority:high"], "criteria": ["Automazione proactive-check modificata", "Fuso Europe/Rome"]},
+        {"title": "tools.exec.notifyOnExit false contro i messaggi doppi", "labels": ["type:bug", "area:automation"], "criteria": ["Nessun messaggio duplicato in una settimana"]},
+        {"title": "Skill scritte dall'agente solo con consenso", "labels": ["type:security", "area:automation"], "criteria": ["skills.workshop.autonomous.mode off"]},
+        {"title": "Automazione Buongiorno alle 08:00 su Telegram", "labels": ["type:task", "area:automation"], "criteria": ["Sessione isolata, modello economico", "Consegnata per 7 giorni di fila"]},
+        {"title": "Riepilogo serale delle issue GitHub dei progetti laraxot", "labels": ["type:task", "area:automation", "area:extensions"], "criteria": ["Token GitHub in sola lettura e limitato ai repo scelti", "Messaggio solo se c'è qualcosa di nuovo"]},
+        {"title": "Promemoria settimanale di manutenzione", "labels": ["type:task", "area:automation"], "criteria": ["Ricorda aggiornamenti, audit e prova di ripristino"]},
+        {"title": "Esempi di automazioni versionati in config/automations", "labels": ["type:docs", "area:automation"], "criteria": ["Comandi pronti con la sintassi di openclaw automations create"]},
+        {"title": "Allarme se un'automazione fallisce", "labels": ["type:task", "area:automation"], "criteria": ["Avviso su Telegram con nome e errore"]},
+        {"title": "Standing orders: cosa l'assistente può fare da solo", "labels": ["type:decision", "area:automation"], "criteria": ["Elenco esplicito di azioni permesse senza conferma", "Tutto il resto chiede"]},
+        {"title": "Documento 07-automazioni.md verificato", "labels": ["type:docs", "area:automation"], "criteria": ["openclaw automations runs controllato per ogni automazione"]}
+      ]
+    },
+    {
+      "title": "M09 · Backup e ripristino",
+      "description": "Fase 8: backup notturno cifrato con age verso Cloudflare R2, ripristino provato.",
+      "doc": "docs/guida/08-backup.md",
+      "issues": [
+        {"title": "Chiave age generata sul PC e conservata offline", "labels": ["type:security", "area:backup", "priority:high", "needs:marco"], "criteria": ["Chiave privata mai sul server", "Copia di sicurezza in un luogo separato"]},
+        {"title": "Bucket R2 con scadenza a 30 giorni e token limitato al bucket", "labels": ["type:task", "area:backup", "needs:marco"], "criteria": ["Regola di lifecycle attiva", "Token con permessi solo su quel bucket"]},
+        {"title": "Script jarvis-backup con avviso su Telegram in caso di errore", "labels": ["type:task", "area:backup", "priority:high"], "criteria": ["Versionato in server/root/usr/local/sbin", "Shellcheck pulito"]},
+        {"title": "Timer systemd notturno con Persistent=true", "labels": ["type:task", "area:backup"], "criteria": ["Esecuzione alle 02:30", "Recupero dopo spegnimento"]},
+        {"title": "Prova di ripristino in una cartella separata", "labels": ["type:task", "area:backup", "priority:high"], "criteria": ["Archivio scaricato, decifrato e ripristinato", "Esito annotato in docs"]},
+        {"title": "Prova di ripristino mensile come automazione di promemoria", "labels": ["type:task", "area:backup"], "criteria": ["Promemoria il primo del mese"]},
+        {"title": "Valutare openclaw backup enable --to offsite", "labels": ["type:research", "type:decision", "area:backup"], "criteria": ["Cifratura e destinazioni supportate verificate", "Decisione se sostituire lo script con il backup nativo"]},
+        {"title": "Backup degli snapshot SQLite con retention", "labels": ["type:research", "area:backup"], "criteria": ["openclaw backup sqlite valutato", "Spazio occupato stimato"]},
+        {"title": "Disaster recovery: ricostruire Jarvis su un server nuovo", "labels": ["type:docs", "area:backup"], "criteria": ["Procedura completa dal repo e dall'ultimo backup", "Tempo stimato"]},
+        {"title": "Documento 08-backup.md verificato", "labels": ["type:docs", "area:backup"], "criteria": ["Upload oltre 100 MB provato"]}
+      ]
+    },
+    {
+      "title": "M10 · Estensioni e integrazioni",
+      "description": "Fasi 10 e 11 e oltre: vocali, browser, posta, agente per il codice, integrazione con i progetti laraxot e con BMAD.",
+      "doc": "docs/guida/10-estensioni.md",
+      "issues": [
+        {"title": "Vocali: provare prima la trascrizione del provider", "labels": ["type:research", "area:extensions"], "criteria": ["Vocale in italiano trascritto o errore documentato"]},
+        {"title": "Vocali con faster-whisper large-v3-turbo sul server", "labels": ["type:task", "area:extensions"], "criteria": ["Script trascrivi-vocale versionato", "Tempo di risposta misurato"]},
+        {"title": "Browser Chromium con profilo AppArmor, mai --no-sandbox", "labels": ["type:security", "area:extensions"], "criteria": ["openclaw browser doctor ok", "Profilo AppArmor versionato"]},
+        {"title": "Posta in sola lettura con password per app", "labels": ["type:task", "area:extensions", "needs:marco"], "criteria": ["Lettura funzionante", "Nessun invio possibile"]},
+        {"title": "Invio posta su SMTP 587 con conferma obbligatoria", "labels": ["type:security", "area:extensions", "status:blocked"], "criteria": ["Ogni invio chiede conferma su Telegram"]},
+        {"title": "Agente per il codice sui repository laraxot, una cartella alla volta con lock", "labels": ["type:task", "area:extensions"], "criteria": ["Claude Code installato con l'utente dell'assistente", "Lock che impedisce due lavori sullo stesso repo", "Lavora solo su branch dev"]},
+        {"title": "Token GitHub a permessi minimi per l'agente", "labels": ["type:security", "area:extensions"], "criteria": ["Fine-grained token limitato ai repo necessari", "Scadenza impostata"]},
+        {"title": "Integrare il metodo BMAD: Jarvis legge e aggiorna le story", "labels": ["type:research", "area:extensions"], "criteria": ["Formato delle story documentato", "Jarvis apre issue invece di modificare codice senza richiesta"]},
+        {"title": "Nodo sul PC di Marco per accedere a file locali", "labels": ["type:research", "area:extensions"], "criteria": ["Valutare openclaw nodes per WSL o Ubuntu", "Permessi limitati a cartelle scelte"]},
+        {"title": "Manuale d'uso con screenshot in .md e .pdf", "labels": ["type:docs", "area:extensions"], "criteria": ["Per chi parte da zero", "Distingue amministratore e utente quotidiano", "docs/manuale/manuale-jarvis.md e .pdf"]}
+      ]
+    }
+  ]
+}

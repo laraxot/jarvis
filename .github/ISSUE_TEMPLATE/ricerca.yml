@@ -1,0 +1,19 @@
+name: Ricerca o decisione
+description: Qualcosa da studiare prima di decidere
+labels: ["type:research"]
+body:
+  - type: textarea
+    id: domanda
+    attributes:
+      label: Domanda
+    validations:
+      required: true
+  - type: textarea
+    id: opzioni
+    attributes:
+      label: Opzioni da confrontare
+  - type: textarea
+    id: fonti
+    attributes:
+      label: Fonti
+      description: Documentazione ufficiale, note di rilascio, prove fatte.

@@ -1,0 +1,13 @@
+# Jarvis: permette a Chromium di Playwright di creare i namespace della sua sandbox
+# su Ubuntu 24.04, limitato a questi eseguibili. Mai usare --no-sandbox.
+# @JARVIS_USER@ viene sostituito da scripts/bootstrap-root.sh.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile jarvis-chromium /home/@JARVIS_USER@/.cache/ms-playwright/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+}
+
+profile jarvis-chromium-headless /home/@JARVIS_USER@/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell flags=(unconfined) {
+  userns,
+}

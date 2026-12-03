@@ -1,0 +1,25 @@
+# Parametri locali (gli esempi restano versionati)
+config/*.env
+!config/*.env.example
+
+# Segreti: mai nel repository
+*.key
+*.pem
+*.age
+secrets/
+.openclaw/
+r2.env
+telegram_token
+
+# Backup e archivi
+*.tar.gz
+*.tgz
+ripristino*/
+restored*/
+
+# Strumenti locali
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
+*.swp

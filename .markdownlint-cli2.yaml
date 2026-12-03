@@ -1,0 +1,9 @@
+config:
+  default: true
+  MD013: false        # righe lunghe consentite (tabelle e comandi)
+  MD033: false        # HTML inline consentito (es. <br/> nei diagrammi)
+  MD025:
+    front_matter_title: ""   # il title del frontmatter è metadato, il titolo è l'H1
+ignores:
+  - "node_modules/**"
+  - ".github/pull_request_template.md"   # GitHub lo mostra dentro la PR, senza titolo

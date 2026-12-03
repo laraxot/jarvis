@@ -1,0 +1,23 @@
+name: Attività
+description: Qualcosa da fare su Jarvis
+labels: ["type:task"]
+body:
+  - type: textarea
+    id: obiettivo
+    attributes:
+      label: Obiettivo
+      description: Cosa deve essere vero quando la issue è chiusa, e perché serve.
+    validations:
+      required: true
+  - type: textarea
+    id: criteri
+    attributes:
+      label: Criteri di accettazione
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: input
+    id: fase
+    attributes:
+      label: Fase o documento
+      placeholder: docs/guida/04-telegram.md
