@@ -27,7 +27,7 @@ openclaw automations scratch "$ID" --file ~/jarvis/config/battito.md
 
 ```bash
 openclaw config set tools.exec.notifyOnExit false --strict-json   # evita lavori e messaggi doppi
-openclaw config set skills.workshop.autonomous.mode off            # niente skill scritte di nascosto
+openclaw config set plugins.entries.skill-workshop.config.autonomous.mode off  # niente skill scritte di nascosto (default: auto)
 ```
 
 ## Prima automazione

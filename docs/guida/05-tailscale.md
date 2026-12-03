@@ -36,7 +36,7 @@ openclaw config set gateway.tailscale.mode serve
 openclaw gateway restart
 openclaw gateway status --require-rpc
 tailscale serve status
-openclaw gateway auth-token
+openclaw gateway auth-token --show   # senza --show si rifiuta di stampare il token
 ```
 
 Apri l'indirizzo mostrato e incolla il token. Se chiede di approvare il dispositivo:

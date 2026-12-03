@@ -18,9 +18,10 @@ Dalla versione 2026.12 OpenClaw gestisce da solo un server llama.cpp per gli emb
 ```bash
 openclaw onboard          # una volta: configura il plugin llama.cpp
 openclaw config set memory.search.provider local
-openclaw gateway restart
+openclaw gateway stop --force   # i comandi `memory` richiedono il Gateway fermo
 openclaw memory index --force --agent main
 openclaw memory status --deep --agent main
+openclaw gateway start
 ```
 
 ## Alternativa: llama-server dedicato

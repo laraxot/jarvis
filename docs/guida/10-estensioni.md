@@ -15,7 +15,8 @@ Prima prova senza configurare nulla: se il provider trascrive, funziona già. Se
 ```bash
 # jarvis
 python3 -m venv ~/.local/share/trascrizione/venv
-~/.local/share/trascrizione/venv/bin/pip install faster-whisper
+# av<17: con av 19 faster-whisper 1.2.1 fallisce (open() ... 'metadata_errors')
+~/.local/share/trascrizione/venv/bin/pip install faster-whisper 'av<17'
 install -m 700 ~/jarvis/server/user/.local/bin/trascrivi-vocale ~/.local/bin/trascrivi-vocale
 PY=~/.local/share/trascrizione/venv/bin/python
 openclaw config set tools.media.models \

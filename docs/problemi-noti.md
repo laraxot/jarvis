@@ -19,3 +19,9 @@ aggiornato: 2026-12-03
 | Le mail non partono | Porta 465 bloccata dal fornitore | SMTP con STARTTLS sulla 587 |
 | L'agente cambia una regola importante | I file del workspace sono suoi | Controllo di integrità con timer di root (M07) |
 | Dopo `su - jarvis` i servizi utente non rispondono | Manca la sessione systemd | Entra con `ssh jarvis@...` |
+| `Unrecognized key: "workshop"` | La chiave delle skill è cambiata in 2026.12.1 | `plugins.entries.skill-workshop.config.autonomous.mode off` |
+| `Gateway service install failed: unsafe-permissions` | `~/.config/systemd/user` scrivibile dal gruppo (umask 002) | `chmod go-w ~/.config ~/.config/systemd ~/.config/systemd/user`, poi `openclaw gateway install` |
+| `Cannot admit memory.cli ... exclusive offline state ownership` | I comandi `memory` richiedono il Gateway fermo | `openclaw gateway stop --force`, comando, `openclaw gateway start` |
+| Vocali: `open() got an unexpected keyword argument 'metadata_errors'` | `faster-whisper` 1.2.1 con `av` 19 | `pip install 'av<17'` nel venv |
+| `security audit` critico `models.small_params` | Modello piccolo con web e browser attivi | `openclaw config set tools.byProvider '{"ollama":{"deny":["group:web","browser"]}}' --strict-json` (esempio per Ollama) |
+| OpenClaw non parte con il Node della distribuzione | 2026.12.1 richiede Node `>=24.16 <25` o `>=26.1` | Node 24 da NodeSource o nella home dell'utente |

@@ -126,7 +126,7 @@
       "issues": [
         {"title": "Battito sul modello economico nelle ore 08-23", "labels": ["type:task", "area:automation", "priority:high"], "criteria": ["Automazione proactive-check modificata", "Fuso Europe/Rome"]},
         {"title": "tools.exec.notifyOnExit false contro i messaggi doppi", "labels": ["type:bug", "area:automation"], "criteria": ["Nessun messaggio duplicato in una settimana"]},
-        {"title": "Skill scritte dall'agente solo con consenso", "labels": ["type:security", "area:automation"], "criteria": ["skills.workshop.autonomous.mode off"]},
+        {"title": "Skill scritte dall'agente solo con consenso", "labels": ["type:security", "area:automation"], "criteria": ["plugins.entries.skill-workshop.config.autonomous.mode off"]},
         {"title": "Automazione Buongiorno alle 08:00 su Telegram", "labels": ["type:task", "area:automation"], "criteria": ["Sessione isolata, modello economico", "Consegnata per 7 giorni di fila"]},
         {"title": "Riepilogo serale delle issue GitHub dei progetti laraxot", "labels": ["type:task", "area:automation", "area:extensions"], "criteria": ["Token GitHub in sola lettura e limitato ai repo scelti", "Messaggio solo se c'è qualcosa di nuovo"]},
         {"title": "Promemoria settimanale di manutenzione", "labels": ["type:task", "area:automation"], "criteria": ["Ricorda aggiornamenti, audit e prova di ripristino"]},
