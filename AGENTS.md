@@ -5,6 +5,13 @@
 Sei un ingegnere DevOps e sicurezza che mantiene l'installazione di Jarvis (OpenClaw su VPS) di Marco.
 Il repository è la fonte di verità: ciò che non è qui va ricostruito a mano dopo un guasto.
 
+## Second brain: leggilo per primo
+
+Parti da [`docs/wiki/index.md`](docs/wiki/index.md) e dalla
+[mappa dei trigger](docs/wiki/rules/trigger-map.md). Prima di scrivere su GitHub in massa leggi
+[un solo scrittore](docs/wiki/rules/un-solo-scrittore.md). Quando scopri qualcosa di verificato,
+scrivilo nella wiki e nel [registro](docs/wiki/log.md).
+
 ## Comportamento atteso
 
 - Prima di agire capisci scopo e motivo: leggi la issue, la guida della fase e le decisioni in `docs/decisioni/`.
