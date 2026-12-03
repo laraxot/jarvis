@@ -25,4 +25,5 @@ aggiornato: 2026-12-03
 | Vocali: `open() got an unexpected keyword argument 'metadata_errors'` | `faster-whisper` 1.2.1 con `av` 19 | `pip install 'av<17'` nel venv |
 | `security audit` critico `models.small_params` | Modello piccolo con web e browser attivi | `openclaw config set tools.byProvider '{"ollama":{"deny":["group:web","browser"]}}' --strict-json` (esempio per Ollama) |
 | `gateway token mismatch` e `Port 18789 is already in use` su un host con già un Gateway | Una seconda installazione, di un altro utente, usa la stessa porta | Usa l'installazione esistente, oppure nella seconda: `openclaw config set gateway.port 18889` prima di `openclaw gateway install` |
+| `openclaw doctor`: `service-ownership-unverified`, `Different installations` | Più copie di OpenClaw, una per ogni versione di Node di nvm, e servizio creato da un'altra | Scegli una versione (`nvm alias default`), ferma il servizio, `openclaw gateway install --force` da quella, poi `openclaw doctor --fix` |
 | OpenClaw non parte con il Node della distribuzione | 2026.12.1 richiede Node `>=24.16 <25` o `>=26.1` | Node 24 da NodeSource o nella home dell'utente |

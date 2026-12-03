@@ -35,6 +35,7 @@ Gradi: **A** riprodotto, **B** letto in `--help` o nella documentazione del pacc
 | `gateway auth-token` senza `--show` | Aggiungi `--show` | A |
 | `security audit` critico con modello piccolo e web attivo | `tools.byProvider` che nega `group:web` e `browser` | A |
 | Seconda installazione sullo stesso host: `Port 18789 is already in use`, `gateway token mismatch` | Una sola installazione per host, oppure `gateway.port` diverso (rimedio non provato) | A il sintomo, C il rimedio |
+| `doctor`: `Different installations` con OpenClaw installato sotto più versioni di Node | Una sola copia usata sia dalla shell sia dal servizio (rimedio non provato) | A il sintomo, C il rimedio |
 | Node di distribuzione troppo vecchio | Serve `>=24.16 <25` o `>=26.1` | B |
 
 ## Non ancora verificato
