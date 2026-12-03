@@ -34,6 +34,7 @@ Gradi: **A** riprodotto, **B** letto in `--help` o nella documentazione del pacc
 | `faster-whisper` 1.2.1 con `av` 19 | `pip install 'av<17'` (provato con 16.1.0) | A |
 | `gateway auth-token` senza `--show` | Aggiungi `--show` | A |
 | `security audit` critico con modello piccolo e web attivo | `tools.byProvider` che nega `group:web` e `browser` | A |
+| Seconda installazione sullo stesso host: `Port 18789 is already in use`, `gateway token mismatch` | Una sola installazione per host, oppure `gateway.port` diverso (rimedio non provato) | A il sintomo, C il rimedio |
 | Node di distribuzione troppo vecchio | Serve `>=24.16 <25` o `>=26.1` | B |
 
 ## Non ancora verificato
