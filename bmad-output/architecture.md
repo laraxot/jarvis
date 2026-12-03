@@ -55,7 +55,7 @@ Use external secret injection, redaction at logging boundaries, SSH key-only acc
 ## Coverage matrix
 
 | Requirements | Design coverage |
-|---|---|
+| --- | --- |
 | FR-001–003, FR-013 | Gateway, repository quality, ADR-001/002 |
 | FR-004–006 | Channel/model adapters, ADR-002/004 |
 | FR-007–009 | Workspace/memory/automation, ADR-003 |

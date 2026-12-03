@@ -9,7 +9,7 @@ or delete past entries — supersede them with a new entry that references the o
 
 ## Entry format
 
-```
+```text
 ### YYYY-MM-DD — <short title>
 - **Decision:** <what was decided>
 - **Rationale:** <why; alternatives considered>
@@ -20,12 +20,14 @@ or delete past entries — supersede them with a new entry that references the o
 ---
 
 ### 2026-12-03 — Track selected: enterprise
+
 - **Decision:** Initialized this project on the **enterprise** track.
 - **Rationale:** The requested roadmap spans at least 100 issue-sized work items and includes server, security, backup, network, and operations concerns; explicit security and DevOps planning is therefore required even with a single primary builder.
 - **Made by:** bmad-init
 - **Supersedes:** none
 
 ### 2026-12-03 — Reconcile every active GitHub milestone
+
 - **Decision:** Preserve active milestones and ensure each has at least ten issues
   and ten substantive Discussions; do not close or delete additional milestone
   work while other contributors are adding to the roadmap.
