@@ -53,3 +53,9 @@ Sono generate da [.github/roadmap.json](.github/roadmap.json) con `scripts/githu
 - Documentazione ufficiale di OpenClaw: <https://docs.openclaw.ai/>
 - Guida di partenza «Il tuo Jarvis»: <https://claude.ai/artifact/KPZNUCgfNrtb4WFZXWgx78>
 - Verifica dei comandi su OpenClaw 2026.12.1: [docs/fonti.md](docs/fonti.md)
+
+## Confini
+Assistente personale OpenClaw: guida, script e second brain; nessun dato applicativo Laraxot.
+
+## Documentazione
+Manuali per tipo di utente in [`docs/manuals/`](docs/manuals/).
